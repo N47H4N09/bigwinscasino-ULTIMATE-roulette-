@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Wins Casino - European Roulette</title>
+<style>
+body{margin:0;background:#0b0b0b;color:#fff;font-family:Arial}
+header{padding:18px;text-align:center;background:#111;border-bottom:3px solid gold}
+h1{margin:0;color:gold}
+.wrap{max-width:1100px;margin:auto;padding:20px}
+.card{background:#171717;border:2px solid gold;border-radius:12px;padding:15px;margin:15px 0}
+#wheel{
+width:340px;height:340px;border-radius:50%;
+margin:20px auto;border:8px solid gold;
+background:conic-gradient(
+#009933 0deg 9.73deg,
+#c40000 9.73deg 19.46deg,#111 19.46deg 29.19deg,
+#c40000 29.19deg 38.92deg,#111 38.92deg 48.65deg,
+#c40000 48.65deg 58.38deg,#111 58.38deg 68.11deg,
+#c40000 68.11deg 77.84deg,#111 77.84deg 87.57deg,
+#c40000 87.57deg 97.3deg,#111 97.3deg 107.03deg,
+#c40000 107.03deg 116.76deg,#111 116.76deg 126.49deg,
+#c40000 126.49deg 136.22deg,#111 136.22deg 145.95deg,
+#c40000 145.95deg 155.68deg,#111 155.68deg 165.41deg,
+#c40000 165.41deg 175.14deg,#111 175.14deg 184.87deg,
+#c40000 184.87deg 194.6deg,#111 194.6deg 204.33deg,
+#c40000 204.33deg 214.06deg,#111 214.06deg 223.79deg,
+#c40000 223.79deg 233.52deg,#111 233.52deg 243.25deg,
+#c40000 243.25deg 252.98deg,#111 252.98deg 262.71deg,
+#c40000 262.71deg 272.44deg,#111 272.44deg 282.17deg,
+#c40000 282.17deg 291.9deg,#111 291.9deg 301.63deg,
+#c40000 301.63deg 311.36deg,#111 311.36deg 321.09deg,
+#c40000 321.09deg 330.82deg,#111 330.82deg 340.55deg,
+#c40000 340.55deg 350.28deg,#111 350.28deg 360deg);
+transition:transform 5s cubic-bezier(.12,.84,.19,.99);
+box-shadow:0 0 25px rgba(255,215,0,.5)}
+.pointer{width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid white;margin:auto}
+button{padding:10px 18px;font-weight:bold;background:gold;border:none;border-radius:8px;cursor:pointer;margin:4px}
+.chip{width:60px}
+#history span{display:inline-block;width:24px;height:24px;border-radius:50%;margin:2px}
+.red{background:#c40000}.black{background:#111;border:1px solid #666}.green{background:#009933}
+</style>
+</head>
+<body>
+<header><h1>🎰 BIG WINS CASINO</h1><div>European Roulette</div></header>
+<div class="wrap">
+<div class="card">
+Saldo: <b><span id="bal">1000</span></b> crediti
+</div>
+
+<div class="card">
+Puntata:
+<button class="chip" onclick="setBet(10)">10</button>
+<button class="chip" onclick="setBet(25)">25</button>
+<button class="chip" onclick="setBet(50)">50</button>
+<button class="chip" onclick="setBet(100)">100</button>
+<input id="bet" type="number" value="10" min="1">
+</div>
+
+<div class="card">
+Scommetti su:
+<button onclick="pick='red';upd()">Rosso</button>
+<button onclick="pick='black';upd()">Nero</button>
+<button onclick="pick='green';upd()">Verde</button>
+<p>Scelta: <b id="sel">ROSSO</b></p>
+</div>
+
+<div class="pointer"></div>
+<div id="wheel"></div>
+<p><button onclick="spin()">GIRA</button></p>
+
+<div class="card">
+<h2 id="msg">Buona fortuna!</h2>
+</div>
+
+<div class="card">
+Ultimi 12 risultati:
+<div id="history"></div>
+</div>
+</div>
+
+<script>
+let balance=1000;
+let pick="red";
+let busy=false;
+let history=[];
+
+const wheel=[];
+for(let i=0;i<18;i++) wheel.push("red");
+for(let i=0;i<18;i++) wheel.push("black");
+wheel.push("green");
+
+function setBet(v){document.getElementById("bet").value=v;}
+function upd(){
+document.getElementById("sel").innerText=
+pick=="red"?"ROSSO":pick=="black"?"NERO":"VERDE";
+}
+function drawHistory(){
+let h=document.getElementById("history");
+h.innerHTML="";
+history.forEach(x=>{
+let s=document.createElement("span");
+s.className=x;
+h.appendChild(s);
+});
+}
+function spin(){
+if(busy)return;
+let bet=parseInt(document.getElementById("bet").value);
+if(isNaN(bet)||bet<1)return alert("Puntata non valida");
+if(bet>balance)return alert("Crediti insufficienti");
+busy=true;
+balance-=bet;
+document.getElementById("bal").innerText=balance;
+
+const result=wheel[Math.floor(Math.random()*37)];
+const rot=360*8+Math.random()*360;
+document.getElementById("wheel").style.transform="rotate("+rot+"deg)";
+
+setTimeout(()=>{
+let payout=0;
+if(result==pick){
+payout=(result=="green")?bet*14:bet*2;
+balance+=payout;
+document.getElementById("msg").innerHTML="✅ È uscito "+result.toUpperCase()+"! Hai vinto "+payout+" crediti.";
+}else{
+document.getElementById("msg").innerHTML="❌ È uscito "+result.toUpperCase()+".";
+}
+document.getElementById("bal").innerText=balance;
+history.unshift(result);
+history=history.slice(0,12);
+drawHistory();
+busy=false;
+},5000);
+}
+upd();
+</script>
+</body>
+</html>
